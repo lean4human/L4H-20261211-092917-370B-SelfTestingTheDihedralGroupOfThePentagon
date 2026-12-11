@@ -9,5 +9,36 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261211-092917-370B-SelfTestingTheDihedralGroupOfThePentagon",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Construct a finite two-player nonlocal game whose optimal strategies self-test the dihedral group $D_5$ of the regular pentagon, of order ten.\n\nThe game must attain its quantum value in a finite-dimensional strategy. For each side $X \\in \\{A,B\\}$ choose one fixed generating family $(g_{X,i})_{i\\in I_X}$ of $D_5$, indexed by that side's questions. If $w$ is a word in the question indices and their formal inverses, let $g_X(w)$ be its value in $D_5$, and let $U_X^S(w)$ be the ordered product of the corresponding generalized observables and their adjoints in strategy $S$, acting on side $X$ and tensored with the identity on the other side. Let $\\operatorname{Opt}(\\mathcal G)$ denote the set of all optimal strategies. Require, on each side and for every such word,\n$$\ng_X(w)=1\\quad\\Longleftrightarrow\\quad\n\\bigl(\\forall S\\in\\operatorname{Opt}(\\mathcal G)\\bigr)\\ U_X^S(w)|\\psi_S\\rangle=|\\psi_S\\rangle .\n$$\nThus each optimal strategy induces the state-dependent action of the marked group, and the relations common to all optimal strategies give exactly the indicated group on each side.",
+          "title": "A nonlocal game that self-tests the dihedral group of the pentagon",
+          "value": "A construction would realize the order-ten dihedral group through the exact relations of optimal quantum measurements in a finite game."
+        },
+        "zh": {
+          "statement": "构造一个有限的双人非局域游戏，使其最优策略自测试正五边形的二面体群 $D_5$。该群的阶为十。\n\n要求有有限维策略达到游戏的量子值。对每一方 $X \\in \\{A,B\\}$，选定一组由该方问题集 $I_X$ 索引的 $D_5$ 的生成元 $(g_{X,i})_{i\\in I_X}$，这组选取对所有策略固定。对任意由问题指标及其形式逆元组成的词 $w$，令 $g_X(w)$ 为它在 $D_5$ 中的值，令 $U_X^S(w)$ 为策略 $S$ 中相应的广义可观测量及其伴随的有序乘积。该乘积作用在第 $X$ 方，另一方取恒等算子。将所有最优策略组成的集合记作 $\\operatorname{Opt}(\\mathcal G)$。要求对每一方和每一个这样的词均有\n$$\ng_X(w)=1\\quad\\Longleftrightarrow\\quad\n\\bigl(\\forall S\\in\\operatorname{Opt}(\\mathcal G)\\bigr)\\ U_X^S(w)|\\psi_S\\rangle=|\\psi_S\\rangle .\n$$\n于是每个最优策略都诱导该带生成元群的态依赖作用，并且在每一方，所有最优策略共有的关系恰好给出所指定的群。",
+          "title": "自测试五边形二面体群的非局域游戏",
+          "value": "该构造将通过有限游戏中最优量子测量的精确关系实现十阶二面体群。"
+        }
+      },
+      "source": {
+        "authors": [
+          "David Cui",
+          "Arthur Mehta",
+          "Hamoon Mousavi",
+          "Seyed Sajjad Nezhadi"
+        ],
+        "locator": "Section One point Four, Further work, item Four, page eight, first paragraph. See Question One point Four on page three and the exact state-dependent representation in Section Two point Four on page thirteen.",
+        "path": "README.md",
+        "prior_credit": "The four authors explicitly ask for a game for the pentagon group and develop the state-dependent representation framework used to state this subquestion.",
+        "revision": "82a38d867fef90f3fe6f0639b4603d5dbd527fac",
+        "sha256": "a3f0e78f3634511a448d32e89409cff91bbd9292e24ddee03b70bc3e049e874e"
+      },
+      "state": "preparing",
+      "target_digest": "a4b4e5bfa6780cb498bef33188de5c66a228f40f893d703ac7c33302c57755f0"
+    }
+  }
 }
