@@ -24,6 +24,30 @@
           "value": "该构造将通过有限游戏中最优量子测量的精确关系实现十阶二面体群。"
         }
       },
+      "review": {
+        "boundary_cases": "Zero-probability question pairs and zero outcome projections are allowed. The unit-state condition rules out zero local dimension. A word can be empty, which yields the group identity and the identity action.",
+        "correspondence": {
+          "conclusion": "On each side, a fixed generating family of the pentagon group makes its identity words exactly the words that fix the state in every optimal strategy. Each nonidentity word has a separating optimal strategy on the selected side.",
+          "correspondence": "Lean uses finite indices, normalized complex coordinate states and complete projective families. It compares each putative optimum with every legal strategy, and uses matching right folds for marked words and their local actions on the shared state.",
+          "definitions": "Definition Two point One and the remainder of Section Two point Two specify the finite game, quantum strategies, their scores and generalized observables. Section Two point Four defines exact state-dependent representations and relates the local generators to the two sets of questions.",
+          "hypotheses": "The game has finite nonempty question and answer sets, a probability distribution and a binary win predicate. Strategies are normalized finite-dimensional projective strategies, and a witness strategy attains the supremum across all finite local dimensions.",
+          "reviewer": "site-review-F3PTh8oucA5iEpUvIj_GIlKdqdwdDMee7N3HXlo-SqY",
+          "scope": "This target formalizes the explicit pentagon construction subquestion on page eight. The general finite-group design question and the separate map for two-equation games remain wider questions. This is exact group self-testing in the state-dependent sense, with individual strategy kernels allowed.",
+          "source_statement": "The first paragraph of Further work item Four on page eight explicitly asks for a game that self-tests the dihedral group of degree five. This is an existence question for the symmetry group of the regular pentagon."
+        },
+        "dependencies": "The Lean statement imports Mathlib for finite matrices, complex exponentials and the order-ten instance of its dihedral group type. Its local game definitions are explicit. The registered Trureturing decomposition result covers the other question in Further work item Two.",
+        "domains": "Each game uses four positive finite cardinalities. A strategy uses arbitrary finite complex dimensions on the two sides and fixes the measurements only within that strategy. Group and word quantifiers use the questions of the chosen side.",
+        "evidence": {
+          "audit_sha256": "8c25b98f63b18cc6f648ab32bc2aa238c48c1759e2e0197e67e087154ebc68b6",
+          "owner_pull_request": 1,
+          "proposal_sha256": "511efcc0353697caac0f68c947de43b8709354234218dd3855bb8f62870b163b"
+        },
+        "nonvacuity": "A finite-dimensional optimal strategy is existentially required. Surjectivity of word evaluation requires all elements of the order-ten group, and the reverse direction separates each nonidentity word somewhere among the optimal strategies.",
+        "preparer": "site-publication-82a38d867fef90f3fe6f0639b4603d5dbd527fac",
+        "reviewer": "site-review-F3PTh8oucA5iEpUvIj_GIlKdqdwdDMee7N3HXlo-SqY",
+        "source_sha256": "a3f0e78f3634511a448d32e89409cff91bbd9292e24ddee03b70bc3e049e874e",
+        "target_digest": "a4b4e5bfa6780cb498bef33188de5c66a228f40f893d703ac7c33302c57755f0"
+      },
       "source": {
         "authors": [
           "David Cui",
@@ -37,7 +61,7 @@
         "revision": "82a38d867fef90f3fe6f0639b4603d5dbd527fac",
         "sha256": "a3f0e78f3634511a448d32e89409cff91bbd9292e24ddee03b70bc3e049e874e"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "a4b4e5bfa6780cb498bef33188de5c66a228f40f893d703ac7c33302c57755f0"
     }
   }

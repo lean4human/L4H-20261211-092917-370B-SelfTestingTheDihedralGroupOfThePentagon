@@ -1,0 +1,138 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A game has finite nonempty question sets $I_A,I_B$ and answer sets $O_A,O_B$, a probability distribution $\\pi$ on $I_A\\times I_B$, and a binary winning predicate $V$ on question and answer tuples.",
+      "id": "game-data",
+      "lean_fragment": "  ∃ (qA qB aA aB : ℕ) (distribution : (Fin qA × Fin qB) → ℝ)\n      (accept : Fin qA → Fin qB → Fin aA → Fin aB → Bool),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A game has finite nonempty question sets $I_A,I_B$ and answer sets $O_A,O_B$, a probability distribution $\\pi$ on $I_A\\times I_B$, and a binary winning predicate $V$ on question and answer tuples.",
+      "id": "probability-and-finite-domains",
+      "lean_fragment": "    0 < qA ∧ 0 < qB ∧ 0 < aA ∧ 0 < aB ∧\n    (∀ xy, 0 ≤ distribution xy) ∧ (Finset.univ.sum distribution = 1) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each answer set is indexed from zero. A strategy $S$ consists of a unit state $|\\psi_S\\rangle$ on a tensor product of finite-dimensional complex Hilbert spaces and one projective measurement per question on its own side. Write these measurements as $(P_{i,a})_{a\\in O_A}$ and $(Q_{j,b})_{b\\in O_B}$.",
+      "id": "quantum-strategy",
+      "lean_fragment": "  let measurement := fun (dim answers : ℕ) => Fin answers → Matrix (Fin dim) (Fin dim) ℂ\n  let state := fun (dimA dimB : ℕ) => (Fin dimA × Fin dimB) → ℂ\n  let projective := fun {dim answers : ℕ} (P : measurement dim answers) =>\n    (∀ a, Matrix.conjTranspose (P a) = P a) ∧\n    (∀ a b, P a * P b = (if a = b then P a else 0)) ∧\n    (Finset.univ.sum P = 1)\n  let strategy := fun {qA qB aA aB dA dB : ℕ}\n      (psi : state dA dB) (P : Fin qA → measurement dA aA)\n      (Q : Fin qB → measurement dB aB) =>\n    (Finset.univ.sum (fun ij : Fin dA × Fin dB => Complex.normSq (psi ij)) = 1) ∧\n    (∀ x, @projective dA aA (P x)) ∧ (∀ y, @projective dB aB (Q y))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\nu(\\mathcal G,S)=\\sum_{i,j,a,b}\\pi(i,j)V(i,j,a,b)\n \\langle\\psi_S|P_{i,a}\\otimes Q_{j,b}|\\psi_S\\rangle .\n$$",
+      "id": "winning-probability",
+      "lean_fragment": "  let actA := fun {dA dB : ℕ} (U : Matrix (Fin dA) (Fin dA) ℂ)\n      (psi : state dA dB) (ij : Fin dA × Fin dB) =>\n    Finset.univ.sum (fun k : Fin dA => U ij.1 k * psi (k, ij.2))\n  let actB := fun {dA dB : ℕ} (U : Matrix (Fin dB) (Fin dB) ℂ)\n      (psi : state dA dB) (ij : Fin dA × Fin dB) =>\n    Finset.univ.sum (fun k : Fin dB => U ij.2 k * psi (ij.1, k))\n  let score := fun {qA qB aA aB dA dB : ℕ}\n      (distribution : (Fin qA × Fin qB) → ℝ)\n      (accept : Fin qA → Fin qB → Fin aA → Fin aB → Bool)\n      (psi : state dA dB) (P : Fin qA → measurement dA aA)\n      (Q : Fin qB → measurement dB aB) =>\n    Finset.univ.sum (fun xy : Fin qA × Fin qB => distribution xy *\n      Finset.univ.sum (fun ab : Fin aA × Fin aB =>\n        if accept xy.1 xy.2 ab.1 ab.2 = true then\n          (Finset.univ.sum (fun ij : Fin dA × Fin dB => star (psi ij) *\n            @actA dA dB (P xy.1 ab.1) (@actB dA dB (Q xy.2 ab.2) psi) ij)).re\n        else 0))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A strategy is optimal when its winning probability is at least that of every such strategy, with arbitrary finite local dimensions.",
+      "id": "optimality",
+      "lean_fragment": "    let optimal := fun (dA dB : ℕ) (psi : state dA dB)\n        (P : Fin qA → measurement dA aA) (Q : Fin qB → measurement dB aB) =>\n      @strategy qA qB aA aB dA dB psi P Q ∧\n      ∀ (eA eB : ℕ) (phi : state eA eB)\n        (Pnew : Fin qA → measurement eA aA) (Qnew : Fin qB → measurement eB aB),\n        @strategy qA qB aA aB eA eB phi Pnew Qnew →\n          @score qA qB aA aB eA eB distribution accept phi Pnew Qnew ≤\n            @score qA qB aA aB dA dB distribution accept psi P Q",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The game must attain its quantum value in a finite-dimensional strategy.",
+      "id": "attainment",
+      "lean_fragment": "    (∃ (dA dB : ℕ) (psi : state dA dB)\n        (P : Fin qA → measurement dA aA) (Q : Fin qB → measurement dB aB),\n        optimal dA dB psi P Q) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a side with $m$ answers and projectors $E_{i,a}$, the generalized observable for question $i$ is\n$$\nU_{X,i}=\\sum_{a=0}^{m-1} \\exp(2\\pi\\mathrm{i}a/m)\\,E_{i,a}.\n$$",
+      "id": "generalized-observable",
+      "lean_fragment": "  let observable := fun {dim answers : ℕ} (P : measurement dim answers) =>\n    Finset.univ.sum (fun a : Fin answers =>\n      let coefficient := Complex.exp\n        (((2 : ℂ) * (Real.pi : ℂ) * Complex.I * (a.val : ℂ)) / (answers : ℂ))\n      coefficient • P a)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each side $X \\in \\{A,B\\}$ choose one fixed generating family $(g_{X,i})_{i\\in I_X}$ of $D_5$, indexed by that side's questions.",
+      "id": "fixed-generating-families",
+      "lean_fragment": "    ∃ (markA : Fin qA → DihedralGroup 5) (markB : Fin qB → DihedralGroup 5),\n      (∀ g, ∃ word, markedValue markA word = g) ∧\n      (∀ g, ∃ word, markedValue markB word = g) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "If $w$ is a word in the question indices and their formal inverses, let $g_X(w)$ be its value in $D_5$",
+      "id": "signed-word-evaluation",
+      "lean_fragment": "  let markedValue := fun {questions : ℕ} (mark : Fin questions → DihedralGroup 5)\n      (word : List (Fin questions × Bool)) =>\n    word.foldr (fun letter value =>\n      (if letter.2 = true then (mark letter.1)⁻¹ else mark letter.1) * value)\n      (1 : DihedralGroup 5)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\ng_X(w)=1\\quad\\Longleftrightarrow\\quad\n\\bigl(\\forall S\\in\\operatorname{Opt}(\\mathcal G)\\bigr)\\ U_X^S(w)|\\psi_S\\rangle=|\\psi_S\\rangle .\n$$\nThus each optimal strategy induces the state-dependent action of the marked group, and the relations common to all optimal strategies give exactly the indicated group on each side.",
+      "id": "alice-common-relations",
+      "lean_fragment": "      (∀ word, markedValue markA word = 1 ↔\n        ∀ (dA dB : ℕ) (psi : state dA dB)\n          (P : Fin qA → measurement dA aA) (Q : Fin qB → measurement dB aB),\n          optimal dA dB psi P Q →\n          word.foldr (fun letter vec =>\n            let U := @observable dA aA (P letter.1)\n            @actA dA dB (if letter.2 = true then Matrix.conjTranspose U else U) vec) psi = psi) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\ng_X(w)=1\\quad\\Longleftrightarrow\\quad\n\\bigl(\\forall S\\in\\operatorname{Opt}(\\mathcal G)\\bigr)\\ U_X^S(w)|\\psi_S\\rangle=|\\psi_S\\rangle .\n$$\nThus each optimal strategy induces the state-dependent action of the marked group, and the relations common to all optimal strategies give exactly the indicated group on each side.",
+      "id": "bob-common-relations",
+      "lean_fragment": "      (∀ word, markedValue markB word = 1 ↔\n        ∀ (dA dB : ℕ) (psi : state dA dB)\n          (P : Fin qA → measurement dA aA) (Q : Fin qB → measurement dB aB),\n          optimal dA dB psi P Q →\n          word.foldr (fun letter vec =>\n            let U := @observable dB aB (Q letter.1)\n            @actB dA dB (if letter.2 = true then Matrix.conjTranspose U else U) vec) psi = psi)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-82a38d867fef90f3fe6f0639b4603d5dbd527fac",
+  "reading": {
+    "en": {
+      "contribution": "The formal statement asks for a game with an attained quantum value and fixed question-indexed generators on each side. The relations shared by all optimal strategies must describe the order-ten dihedral group on each side.",
+      "credit": "David Cui, Arthur Mehta, Hamoon Mousavi and Seyed Sajjad Nezhadi ask this question in the first paragraph of item Four of Further work on page eight of the fifth arXiv version. Their paper also develops the exact state-dependent representation framework.",
+      "motivation": "A construction would show how a finite two-player game can force optimal quantum measurements to realize the exact relations of the symmetries of a regular pentagon.",
+      "statement": "Construct a finite two-player nonlocal game whose optimal strategies self-test the dihedral group $D_5$ of the regular pentagon, of order ten.\n\nThe game must attain its quantum value in a finite-dimensional strategy. For each side $X \\in \\{A,B\\}$ choose one fixed generating family $(g_{X,i})_{i\\in I_X}$ of $D_5$, indexed by that side's questions. If $w$ is a word in the question indices and their formal inverses, let $g_X(w)$ be its value in $D_5$, and let $U_X^S(w)$ be the ordered product of the corresponding generalized observables and their adjoints in strategy $S$, acting on side $X$ and tensored with the identity on the other side. Let $\\operatorname{Opt}(\\mathcal G)$ denote the set of all optimal strategies. Require, on each side and for every such word,\n$$\ng_X(w)=1\\quad\\Longleftrightarrow\\quad\n\\bigl(\\forall S\\in\\operatorname{Opt}(\\mathcal G)\\bigr)\\ U_X^S(w)|\\psi_S\\rangle=|\\psi_S\\rangle .\n$$\nThus each optimal strategy induces the state-dependent action of the marked group, and the relations common to all optimal strategies give exactly the indicated group on each side.",
+      "title": "A nonlocal game that self-tests the dihedral group of the pentagon"
+    },
+    "zh": {
+      "contribution": "形式化陈述要求给出量子值可达的游戏，并为两方各自固定由问题索引的生成族。每一方的所有最优策略共有的关系恰好给出十阶二面体群。",
+      "credit": "David Cui、Arthur Mehta、Hamoon Mousavi 与 Seyed Sajjad Nezhadi 在 arXiv 第五版第八页「后续工作」第四项第一段提出这一问题，并在同一篇论文中阐述精确态依赖表示。",
+      "motivation": "这样的构造将说明一个有限双人非局域游戏如何迫使最优量子测量满足正五边形对称群的精确关系。",
+      "statement": "构造一个有限的双人非局域游戏，使其最优策略自测试正五边形的二面体群 $D_5$。该群的阶为十。\n\n要求有有限维策略达到游戏的量子值。对每一方 $X \\in \\{A,B\\}$，选定一组由该方问题集 $I_X$ 索引的 $D_5$ 的生成元 $(g_{X,i})_{i\\in I_X}$，这组选取对所有策略固定。对任意由问题指标及其形式逆元组成的词 $w$，令 $g_X(w)$ 为它在 $D_5$ 中的值，令 $U_X^S(w)$ 为策略 $S$ 中相应的广义可观测量及其伴随的有序乘积。该乘积作用在第 $X$ 方，另一方取恒等算子。将所有最优策略组成的集合记作 $\\operatorname{Opt}(\\mathcal G)$。要求对每一方和每一个这样的词均有\n$$\ng_X(w)=1\\quad\\Longleftrightarrow\\quad\n\\bigl(\\forall S\\in\\operatorname{Opt}(\\mathcal G)\\bigr)\\ U_X^S(w)|\\psi_S\\rangle=|\\psi_S\\rangle .\n$$\n于是每个最优策略都诱导该带生成元群的态依赖作用，并且在每一方，所有最优策略共有的关系恰好给出所指定的群。",
+      "title": "自测试五边形二面体群的非局域游戏"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-092917-370B-SelfTestingTheDihedralGroupOfThePentagon",
+  "review_scope": {
+    "boundary_cases": "Zero-probability question pairs and zero outcome projections are allowed. The unit-state condition rules out zero local dimension. A word can be empty, which yields the group identity and the identity action.",
+    "correspondence": {
+      "conclusion": "On each side, a fixed generating family of the pentagon group makes its identity words exactly the words that fix the state in every optimal strategy. Each nonidentity word has a separating optimal strategy on the selected side.",
+      "correspondence": "Lean uses finite indices, normalized complex coordinate states and complete projective families. It compares each putative optimum with every legal strategy, and uses matching right folds for marked words and their local actions on the shared state.",
+      "definitions": "Definition Two point One and the remainder of Section Two point Two specify the finite game, quantum strategies, their scores and generalized observables. Section Two point Four defines exact state-dependent representations and relates the local generators to the two sets of questions.",
+      "hypotheses": "The game has finite nonempty question and answer sets, a probability distribution and a binary win predicate. Strategies are normalized finite-dimensional projective strategies, and a witness strategy attains the supremum across all finite local dimensions.",
+      "reviewer": "site-review-F3PTh8oucA5iEpUvIj_GIlKdqdwdDMee7N3HXlo-SqY",
+      "scope": "This target formalizes the explicit pentagon construction subquestion on page eight. The general finite-group design question and the separate map for two-equation games remain wider questions. This is exact group self-testing in the state-dependent sense, with individual strategy kernels allowed.",
+      "source_statement": "The first paragraph of Further work item Four on page eight explicitly asks for a game that self-tests the dihedral group of degree five. This is an existence question for the symmetry group of the regular pentagon."
+    },
+    "dependencies": "The Lean statement imports Mathlib for finite matrices, complex exponentials and the order-ten instance of its dihedral group type. Its local game definitions are explicit. The registered Trureturing decomposition result covers the other question in Further work item Two.",
+    "domains": "Each game uses four positive finite cardinalities. A strategy uses arbitrary finite complex dimensions on the two sides and fixes the measurements only within that strategy. Group and word quantifiers use the questions of the chosen side.",
+    "nonvacuity": "A finite-dimensional optimal strategy is existentially required. Surjectivity of word evaluation requires all elements of the order-ten group, and the reverse direction separates each nonidentity word somewhere among the optimal strategies.",
+    "preparer": "site-publication-82a38d867fef90f3fe6f0639b4603d5dbd527fac",
+    "reviewer": "site-review-F3PTh8oucA5iEpUvIj_GIlKdqdwdDMee7N3HXlo-SqY",
+    "source_sha256": "a3f0e78f3634511a448d32e89409cff91bbd9292e24ddee03b70bc3e049e874e",
+    "target_digest": "a4b4e5bfa6780cb498bef33188de5c66a228f40f893d703ac7c33302c57755f0"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "David Cui",
+      "Arthur Mehta",
+      "Hamoon Mousavi",
+      "Seyed Sajjad Nezhadi"
+    ],
+    "locator": "Section One point Four, Further work, item Four, page eight, first paragraph. See Question One point Four on page three and the exact state-dependent representation in Section Two point Four on page thirteen.",
+    "path": "README.md",
+    "prior_credit": "The four authors explicitly ask for a game for the pentagon group and develop the state-dependent representation framework used to state this subquestion.",
+    "revision": "82a38d867fef90f3fe6f0639b4603d5dbd527fac",
+    "sha256": "a3f0e78f3634511a448d32e89409cff91bbd9292e24ddee03b70bc3e049e874e"
+  },
+  "source_digest": "a3f0e78f3634511a448d32e89409cff91bbd9292e24ddee03b70bc3e049e874e",
+  "sources": {
+    "README.md": {
+      "sha256": "a3f0e78f3634511a448d32e89409cff91bbd9292e24ddee03b70bc3e049e874e"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  let measurement := fun (dim answers : ℕ) => Fin answers → Matrix (Fin dim) (Fin dim) ℂ\n  let state := fun (dimA dimB : ℕ) => (Fin dimA × Fin dimB) → ℂ\n  let projective := fun {dim answers : ℕ} (P : measurement dim answers) =>\n    (∀ a, Matrix.conjTranspose (P a) = P a) ∧\n    (∀ a b, P a * P b = (if a = b then P a else 0)) ∧\n    (Finset.univ.sum P = 1)\n  let strategy := fun {qA qB aA aB dA dB : ℕ}\n      (psi : state dA dB) (P : Fin qA → measurement dA aA)\n      (Q : Fin qB → measurement dB aB) =>\n    (Finset.univ.sum (fun ij : Fin dA × Fin dB => Complex.normSq (psi ij)) = 1) ∧\n    (∀ x, @projective dA aA (P x)) ∧ (∀ y, @projective dB aB (Q y))\n  let actA := fun {dA dB : ℕ} (U : Matrix (Fin dA) (Fin dA) ℂ)\n      (psi : state dA dB) (ij : Fin dA × Fin dB) =>\n    Finset.univ.sum (fun k : Fin dA => U ij.1 k * psi (k, ij.2))\n  let actB := fun {dA dB : ℕ} (U : Matrix (Fin dB) (Fin dB) ℂ)\n      (psi : state dA dB) (ij : Fin dA × Fin dB) =>\n    Finset.univ.sum (fun k : Fin dB => U ij.2 k * psi (ij.1, k))\n  let score := fun {qA qB aA aB dA dB : ℕ}\n      (distribution : (Fin qA × Fin qB) → ℝ)\n      (accept : Fin qA → Fin qB → Fin aA → Fin aB → Bool)\n      (psi : state dA dB) (P : Fin qA → measurement dA aA)\n      (Q : Fin qB → measurement dB aB) =>\n    Finset.univ.sum (fun xy : Fin qA × Fin qB => distribution xy *\n      Finset.univ.sum (fun ab : Fin aA × Fin aB =>\n        if accept xy.1 xy.2 ab.1 ab.2 = true then\n          (Finset.univ.sum (fun ij : Fin dA × Fin dB => star (psi ij) *\n            @actA dA dB (P xy.1 ab.1) (@actB dA dB (Q xy.2 ab.2) psi) ij)).re\n        else 0))\n  let observable := fun {dim answers : ℕ} (P : measurement dim answers) =>\n    Finset.univ.sum (fun a : Fin answers =>\n      let coefficient := Complex.exp\n        (((2 : ℂ) * (Real.pi : ℂ) * Complex.I * (a.val : ℂ)) / (answers : ℂ))\n      coefficient • P a)\n  let markedValue := fun {questions : ℕ} (mark : Fin questions → DihedralGroup 5)\n      (word : List (Fin questions × Bool)) =>\n    word.foldr (fun letter value =>\n      (if letter.2 = true then (mark letter.1)⁻¹ else mark letter.1) * value)\n      (1 : DihedralGroup 5)\n  ∃ (qA qB aA aB : ℕ) (distribution : (Fin qA × Fin qB) → ℝ)\n      (accept : Fin qA → Fin qB → Fin aA → Fin aB → Bool),\n    let optimal := fun (dA dB : ℕ) (psi : state dA dB)\n        (P : Fin qA → measurement dA aA) (Q : Fin qB → measurement dB aB) =>\n      @strategy qA qB aA aB dA dB psi P Q ∧\n      ∀ (eA eB : ℕ) (phi : state eA eB)\n        (Pnew : Fin qA → measurement eA aA) (Qnew : Fin qB → measurement eB aB),\n        @strategy qA qB aA aB eA eB phi Pnew Qnew →\n          @score qA qB aA aB eA eB distribution accept phi Pnew Qnew ≤\n            @score qA qB aA aB dA dB distribution accept psi P Q\n    0 < qA ∧ 0 < qB ∧ 0 < aA ∧ 0 < aB ∧\n    (∀ xy, 0 ≤ distribution xy) ∧ (Finset.univ.sum distribution = 1) ∧\n    (∃ (dA dB : ℕ) (psi : state dA dB)\n        (P : Fin qA → measurement dA aA) (Q : Fin qB → measurement dB aB),\n        optimal dA dB psi P Q) ∧\n    ∃ (markA : Fin qA → DihedralGroup 5) (markB : Fin qB → DihedralGroup 5),\n      (∀ g, ∃ word, markedValue markA word = g) ∧\n      (∀ g, ∃ word, markedValue markB word = g) ∧\n      (∀ word, markedValue markA word = 1 ↔\n        ∀ (dA dB : ℕ) (psi : state dA dB)\n          (P : Fin qA → measurement dA aA) (Q : Fin qB → measurement dB aB),\n          optimal dA dB psi P Q →\n          word.foldr (fun letter vec =>\n            let U := @observable dA aA (P letter.1)\n            @actA dA dB (if letter.2 = true then Matrix.conjTranspose U else U) vec) psi = psi) ∧\n      (∀ word, markedValue markB word = 1 ↔\n        ∀ (dA dB : ℕ) (psi : state dA dB)\n          (P : Fin qA → measurement dA aA) (Q : Fin qB → measurement dB aB),\n          optimal dA dB psi P Q →\n          word.foldr (fun letter vec =>\n            let U := @observable dB aB (Q letter.1)\n            @actB dA dB (if letter.2 = true then Matrix.conjTranspose U else U) vec) psi = psi)\n",
+    "state": "preparing",
+    "target_digest": "a4b4e5bfa6780cb498bef33188de5c66a228f40f893d703ac7c33302c57755f0"
+  },
+  "target_id": "proposition"
+}
